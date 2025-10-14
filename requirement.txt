@@ -1,0 +1,32 @@
+#Exact version is not necessary
+# Core Framework
+streamlit>=1.28.0
+
+# Vector Database & Embeddings
+chromadb>=0.4.18
+langchain>=0.1.0
+langchain-community>=0.0.13
+langchain-huggingface>=0.0.1
+langchain-chroma>=0.1.0
+sentence-transformers>=2.2.2
+
+# ML & NLP
+torch>=2.0.0
+transformers>=4.35.0
+
+# HTTP & API
+requests>=2.31.0
+aiohttp>=3.9.0
+
+# Environment & Configuration
+python-dotenv>=1.0.0
+
+# SQLite Fix (for Streamlit Cloud deployment)
+pysqlite3-binary>=0.5.2
+
+# Utilities
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Optional: If you have logging modules
+# loguru>=0.7.0
