@@ -2,6 +2,8 @@
 
 ## Overview
 This system implements a multi-stage RAG (Retrieval Augmented Generation) pipeline with semantic search and multimodal analysis.
+1. main-api: It contains clean working code without any loggers
+2. laptop-api-logger: It's the same code but with logging on almost each step to track progess of project as well as its output.
 
 ## Architecture Flowchart
 ```mermaid
