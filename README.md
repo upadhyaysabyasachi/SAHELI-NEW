@@ -6,7 +6,7 @@ This system implements a multi-stage RAG (Retrieval Augmented Generation) pipeli
 ## Architecture Flowchart
 ```mermaid
 flowchart TD
-    Start([User Input]) --> A[Language Selection]
+    A[Language Selection]
     A --> B[Initial Assessment]
     B --> C[Excel Database Lookup]
     
@@ -24,7 +24,6 @@ flowchart TD
     
     K --> L[Multimodal LLM Analysis]
     L --> |Process Each Image| M[Extract Information from Images]
-    M --> |PDF Pages as Images| M
     
     M --> N[Aggregate All Responses]
     N --> O[Concatenate: Assessment + Excel + RAG + Image Analysis]
