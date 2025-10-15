@@ -2,4 +2,4 @@
 .env
 __pycache__/
 models/
-chroma_db_multimodal/
+chroma_db_multimodal/*
