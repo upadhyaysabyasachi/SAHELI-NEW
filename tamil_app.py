@@ -29,7 +29,8 @@ def trigger_api_call_ta(bearer_token, vector_store, hf_embedder):
             st.error("திசையன் ஸ்டோர் ஏற்றப்படவில்லை. பிரதான பயன்பாட்டைச் சரிபார்க்கவும்.")
             return
         
-        is_pregnant = st.session_state.get('is_pregnant') == 'ஆம்'
+        #is_pregnant = st.session_state.get('is_pregnant') == 'ஆம்'
+        is_pregnant = st.session_state.patient_data.get('கர்ப்பிணி') == 'ஆம்'
         hb_value = st.session_state.get('hb_value')
         ifa_compliance_ta = st.session_state.get('ifa_compliance', 'இல்லை')
         # Convert Tamil to English for protocol function

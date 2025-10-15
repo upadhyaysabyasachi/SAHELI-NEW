@@ -153,7 +153,8 @@ def show_assessment_form(is_pregnant):
             st.session_state.patient_data = {
                 'Name': st.session_state.get('name'),
                 'Age': st.session_state.get('age'),
-                'Pregnant': st.session_state.get('is_pregnant'),
+                #'Pregnant': st.session_state.get('is_pregnant'),
+                'Pregnant': 'Yes' if st.session_state.get('is_pregnant_index', 1) == 0 else 'No',
                 'Observed Signs': selected_signs if selected_signs else "None",
                 'Reported Symptoms': selected_symptoms if selected_symptoms else "None",
                 'Haemoglobin Value (g/dL)': hb_value,
@@ -394,7 +395,8 @@ def show_assessment_form_ta(is_pregnant):
             st.session_state.patient_data = {
                 'பெயர்': st.session_state.get('name'),
                 'வயது': st.session_state.get('age'),
-                'கர்ப்பிணி': st.session_state.get('is_pregnant'),
+                #'கர்ப்பிணி': st.session_state.get('is_pregnant'),
+                'கர்ப்பிணி': 'ஆம்' if st.session_state.get('is_pregnant_index', 1) == 0 else 'இல்லை',
                 'காணப்பட்ட அறிகுறிகள்': selected_signs if selected_signs else "ஏதுமில்லை",
                 'தெரிவிக்கப்பட்ட அறிகுறிகள்': selected_symptoms if selected_symptoms else "ஏதுமில்லை",
                 'ஹீமோகுளோபின் மதிப்பு (g/dL)': hb_value,

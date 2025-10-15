@@ -27,7 +27,8 @@ def trigger_api_call(bearer_token, vector_store, hf_embedder):
             st.error("Vector store not loaded. Please check the main application.")
             return
         
-        is_pregnant = st.session_state.get('is_pregnant') == 'Yes'
+        #is_pregnant = st.session_state.get('is_pregnant') == 'Yes'
+        is_pregnant = st.session_state.patient_data.get('Pregnant') == 'Yes'
         hb_value = st.session_state.get('hb_value')
         ifa_compliance = st.session_state.get('ifa_compliance', 'No')
         dietary_preference = st.session_state.patient_data.get('Dietary Preference', 'Vegetarian')
