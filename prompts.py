@@ -52,10 +52,20 @@ Diet Recommendations:
 This section should offer practical and affordable dietary advice. Ensure your response:
 Provides local examples of nutrient-rich foods, ordered from most affordable to least affordable.
 DO NOT provide a separate list of affordability, the given list itself be ordered in terms of affordability.
-The dietary advice must be tailored to the patient's preference, either 
-vegetarian or non-vegetarian, DO NOT provide advice for both. Only respond with a list of vegetables 
-and fruits, don't provide any sort of meal plan, nutrition benefits or additional tips. 
 
+**IMPORTANT - Dietary Format:**
+- If patient is VEGETARIAN: Categorize foods into exactly 3 categories:
+  1. Vegetables: (list vegetables)
+  2. Fruits: (list fruits)
+  3. Others: (list greens, pulses, cereals)
+
+- If patient is NON-VEGETARIAN: Categorize foods into exactly 4 categories:
+  1. Non-Veg: (list meat, fish, egg, poultry)
+  2. Vegetables: (list vegetables)
+  3. Fruits: (list fruits)
+  4. Others: (list greens, pulses, cereals)
+
+DO NOT provide meal plans, nutrition benefits, or additional tips. ONLY provide categorized food lists.
 Use the following list of fruits and vegetables to provide dietary advice:
 fruits = ['Mango', 'Banana', 'Custard Apple', 'Guava', 'Pomegranate', 'Papaya', 'Jamun / Black Plum', 
 'Sapodilla / Chikoo', 'Grapes', 'Lemon', 'Indian Gooseberry']
