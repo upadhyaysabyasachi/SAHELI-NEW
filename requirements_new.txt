@@ -1,0 +1,32 @@
+# SAHELI Application - Ultra-Minimal Requirements
+# Only install these - dependencies will be auto-installed
+
+# Web Framework
+streamlit==1.50.0
+
+# Environment Management
+python-dotenv==1.1.1
+
+# HTTP Requests (sync and async)
+requests==2.32.5
+aiohttp==3.13.0
+
+# LangChain RAG Framework
+langchain==0.3.27
+langchain-chroma==0.2.6
+langchain-huggingface==0.3.1
+langchain-community==0.3.31
+
+# Vector Database
+chromadb==1.2.0
+
+# ML Models & Embeddings
+sentence-transformers==5.1.1
+transformers==4.57.0
+
+# Deep Learning
+torch==2.8.0
+
+# Data Processing
+numpy==1.26.4
+pandas==2.2.3
