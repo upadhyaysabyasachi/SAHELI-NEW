@@ -5,3 +5,5 @@ models/
 chroma_db_multimodal
 chroma_db_pdf_text
 data_test
+.venv
+.saheli-venv
