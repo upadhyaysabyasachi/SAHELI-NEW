@@ -45,9 +45,7 @@ def load_rag_components():
             st.info("Please ensure the BioBERT model is downloaded to the specified path.")
             return None, None
         
-        model_kwargs = {'device': 'cpu',
-        'trust_remote_code': True,
-        'use_safetensors': True
+        model_kwargs = {'device': 'cpu'
         }
 
         encode_kwargs = {'normalize_embeddings': False}
