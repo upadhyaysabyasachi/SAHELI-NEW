@@ -206,8 +206,18 @@ async def get_answer_from_context(session, payload, source_name, bearer_token):
         return f"Insight from {source_name}: An error occurred ({e})."
 
 
-async def answer_query_with_rag(query, vector_store, embedder, bearer_token, final_prompt_template, k=5):
-    """Performs RAG to answer a user query, handling both PDF and CSV sources."""
+async def answer_query_with_rag(query, vector_store, embedder, bearer_token, final_prompt_template, k=5, myths_context=""):
+    """Performs RAG to answer a user query, handling both PDF and CSV sources.
+    
+    Args:
+        query: User query string
+        vector_store: Chroma vector store
+        embedder: Embedding function
+        bearer_token: API bearer token
+        final_prompt_template: Template string for final prompt with {query}, {combined_context}, {sources}, and optionally {myths_context}
+        k: Number of results to retrieve
+        myths_context: Optional formatted string of relevant myths and misconceptions
+    """
     query_embedding = embedder.embed_query(query)
     
     # Chroma in Langchain uses a different method signature
@@ -252,11 +262,30 @@ async def answer_query_with_rag(query, vector_store, embedder, bearer_token, fin
     
     source_names = [f"{res[0].metadata.get('file_name', 'N/A')}_page_{res[0].metadata.get('page_num', 'N/A')}" if 'page_num' in res[0].metadata else res[0].metadata.get('file_name', 'N/A') for res in results]
     
-    final_prompt = final_prompt_template.format(
-        query=query,
-        combined_context=combined_context,
-        sources=", ".join(source_names)
-    )
+    # Format final prompt with myths context if provided
+    if myths_context:
+        final_prompt = final_prompt_template.format(
+            query=query,
+            combined_context=combined_context,
+            sources=", ".join(source_names),
+            myths_context=myths_context
+        )
+    else:
+        # Handle templates that don't have myths_context placeholder
+        try:
+            final_prompt = final_prompt_template.format(
+                query=query,
+                combined_context=combined_context,
+                sources=", ".join(source_names),
+                myths_context=""
+            )
+        except KeyError:
+            # Template doesn't have myths_context, use original format
+            final_prompt = final_prompt_template.format(
+                query=query,
+                combined_context=combined_context,
+                sources=", ".join(source_names)
+            )
     
     final_payload = {"model": MULTIMODAL_MODEL_ID, "messages": [{"role": "user", "content": final_prompt}]}
     response = requests.post(LLM_API_URL, headers=headers, json=final_payload)

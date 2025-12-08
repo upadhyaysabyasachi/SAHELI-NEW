@@ -14,6 +14,7 @@ from app_helpers import (
 )
 from anemia_preg import get_treatment_recommendation
 from anemia_non_preg import get_treatment_recommendation_nonpregnant
+from myth_detector import detect_relevant_myths, detect_myths_from_patient_data, format_myths_for_prompt
 
 # --- Global Constants ---
 LLM_API_URL = "https://cloud.olakrutrim.com/v1/chat/completions"
@@ -94,6 +95,14 @@ def trigger_api_call(bearer_token, vector_store, hf_embedder):
         
         patient_summary = "\n".join([f"- {key}: {', '.join(value) if isinstance(value, list) else str(value)}" for key, value in st.session_state.patient_data.items()])
         
+        # Detect relevant myths based on patient data and query
+        detected_myths = detect_myths_from_patient_data(st.session_state.patient_data, language='en')
+        # Also check query for additional myths
+        query_myths = detect_relevant_myths(rag_query, language='en', max_myths=3)
+        # Combine and deduplicate
+        all_myths = detected_myths + [m for m in query_myths if m not in detected_myths]
+        myths_context = format_myths_for_prompt(all_myths[:5], language='en') if all_myths else ""
+        
         final_prompt_template = f"""{SYSTEM_PROMPT}
 {USER_PROMPT_RULES}
 
@@ -105,6 +114,8 @@ def trigger_api_call(bearer_token, vector_store, hf_embedder):
 **Context from Document Pages:**
 {{combined_context}}
 
+{myths_context if myths_context else ""}
+
 **Final Answer:**
 You MUST provide the sources you used in the format in the end of the your response: (Source: {{sources}}).
 """
@@ -112,7 +123,7 @@ You MUST provide the sources you used in the format in the end of the your respo
         try:
             with st.spinner("Generating recommendations... This might take a moment."):
                 rewritten_query = asyncio.run(rewrite_query(rag_query, bearer_token))
-                assistant_reply = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template))
+                assistant_reply = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template, myths_context=myths_context))
                 
                 st.session_state.messages = [{"role": "assistant", "content": assistant_reply}]
                 st.session_state.step = 'chat_interface'
@@ -249,6 +260,11 @@ def show_chat_interface(bearer_token, vector_store, hf_embedder):
             
             chat_history_for_prompt = "\n".join([f"{msg['role']}: {msg['content']}" for msg in st.session_state.messages[-10:]])
             
+            # Detect relevant myths from user query and conversation history
+            conversation_history = st.session_state.messages[-10:] if 'messages' in st.session_state else []
+            detected_myths = detect_relevant_myths(prompt, conversation_history=conversation_history, language='en', max_myths=5)
+            myths_context = format_myths_for_prompt(detected_myths, language='en') if detected_myths else ""
+            
             final_prompt_template = f"""{CHAT_SYSTEM_PROMPT}
 **Chat History:**
 {chat_history_for_prompt}
@@ -261,13 +277,15 @@ def show_chat_interface(bearer_token, vector_store, hf_embedder):
 **Context from Document Pages:**
 {{combined_context}}
 
+{myths_context if myths_context else ""}
+
 **Final Answer:**
 You MUST provide the sources you used in the format in the end of the your response: (Source: {{sources}}).
 """
 
             try:
                 rewritten_query = asyncio.run(rewrite_query(prompt, bearer_token))
-                response = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template))
+                response = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template, myths_context=myths_context))
                 st.session_state.messages.append({"role": "assistant", "content": response})
                 st.rerun()
 

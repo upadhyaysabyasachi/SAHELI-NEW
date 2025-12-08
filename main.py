@@ -19,7 +19,7 @@ PERSIST_DIRECTORY = "chroma_db_multimodal"
 
 # --- Page Configuration ---
 st.set_page_config(
-    page_title="SAHELI AI Decision Support",
+    page_title="SAHELI AI ActiQuity",
     page_icon="🩺",
     layout="centered"
 )
@@ -45,7 +45,11 @@ def load_rag_components():
             st.info("Please ensure the BioBERT model is downloaded to the specified path.")
             return None, None
         
-        model_kwargs = {'device': 'cpu'}
+        model_kwargs = {'device': 'cpu',
+        'trust_remote_code': True,
+        'use_safetensors': True
+        }
+
         encode_kwargs = {'normalize_embeddings': False}
         
         hf_embedder = HuggingFaceEmbeddings(

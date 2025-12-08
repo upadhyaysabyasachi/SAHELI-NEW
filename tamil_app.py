@@ -14,6 +14,7 @@ from app_helpers import (
 )
 from anemia_preg import get_treatment_recommendation
 from anemia_non_preg import get_treatment_recommendation_nonpregnant
+from myth_detector import detect_relevant_myths, detect_myths_from_patient_data, format_myths_for_prompt
 
 # --- Global Constants ---
 LLM_API_URL = "https://cloud.olakrutrim.com/v1/chat/completions"
@@ -101,6 +102,14 @@ def trigger_api_call_ta(bearer_token, vector_store, hf_embedder):
         
         patient_summary = "\n".join([f"- {key}: {', '.join(value) if isinstance(value, list) else str(value)}" for key, value in st.session_state.patient_data.items()])
         
+        # Detect relevant myths based on patient data and query (Tamil)
+        detected_myths = detect_myths_from_patient_data(st.session_state.patient_data, language='ta')
+        # Also check query for additional myths
+        query_myths = detect_relevant_myths(rag_query, language='ta', max_myths=3)
+        # Combine and deduplicate
+        all_myths = detected_myths + [m for m in query_myths if m not in detected_myths]
+        myths_context = format_myths_for_prompt(all_myths[:5], language='ta') if all_myths else ""
+        
         final_prompt_template = f"""{SYSTEM_PROMPT_TA}
 {USER_PROMPT_RULES_TA}
 
@@ -112,6 +121,8 @@ def trigger_api_call_ta(bearer_token, vector_store, hf_embedder):
 **ஆவணப் பக்கங்களிலிருந்து சூழல்:**
 {{combined_context}}
 
+{myths_context if myths_context else ""}
+
 **இறுதி பதில்:**
 உங்கள் பதிலின் முடிவில் நீங்கள் பயன்படுத்திய மூலங்களை இந்த வடிவமைப்பில் வழங்க வேண்டும்: (ஆதாரம்: {{sources}}).
 """
@@ -119,7 +130,7 @@ def trigger_api_call_ta(bearer_token, vector_store, hf_embedder):
         try:
             with st.spinner("பரிந்துரைகளை உருவாக்குகிறேன்... இதற்கு சிறிது நேரம் ஆகலாம்."):
                 rewritten_query = asyncio.run(rewrite_query(rag_query, bearer_token))
-                assistant_reply = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template))
+                assistant_reply = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template, myths_context=myths_context))
                 
                 st.session_state.messages = [{"role": "assistant", "content": assistant_reply}]
                 st.session_state.step = 'chat_interface'
@@ -255,6 +266,11 @@ def show_chat_interface_ta(bearer_token, vector_store, hf_embedder):
             
             chat_history_for_prompt = "\n".join([f"{msg['role']}: {msg['content']}" for msg in st.session_state.messages[-10:]])
             
+            # Detect relevant myths from user query and conversation history (Tamil)
+            conversation_history = st.session_state.messages[-10:] if 'messages' in st.session_state else []
+            detected_myths = detect_relevant_myths(prompt, conversation_history=conversation_history, language='ta', max_myths=5)
+            myths_context = format_myths_for_prompt(detected_myths, language='ta') if detected_myths else ""
+            
             final_prompt_template = f"""{CHAT_SYSTEM_PROMPT_TA}
 **அரட்டை வரலாறு:**
 {chat_history_for_prompt}
@@ -267,13 +283,15 @@ def show_chat_interface_ta(bearer_token, vector_store, hf_embedder):
 **ஆவணப் பக்கங்களிலிருந்து சூழல்:**
 {{combined_context}}
 
+{myths_context if myths_context else ""}
+
 **இறுதி பதில்:**
 உங்கள் பதிலின் முடிவில் நீங்கள் பயன்படுத்திய மூலங்களை இந்த வடிவமைப்பில் வழங்க வேண்டும்: (ஆதாரம்: {{sources}}).
 """
 
             try:
                 rewritten_query = asyncio.run(rewrite_query(prompt, bearer_token))
-                response = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template))
+                response = asyncio.run(answer_query_with_rag(rewritten_query, vector_store, hf_embedder, bearer_token, final_prompt_template, myths_context=myths_context))
                 st.session_state.messages.append({"role": "assistant", "content": response})
                 st.rerun()
 
