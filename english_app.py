@@ -298,7 +298,7 @@ You MUST provide the sources you used in the format in the end of the your respo
 # --- English App Main Workflow ---
 def run_english_app(bearer_token, vector_store, hf_embedder):
     """Main function to run the English version of the Streamlit app."""
-    st.title("SAHELI 🩺: AI-Powered Decision Support")
+    st.title("SAHELI 🩺: AI-Powered ActiQuity - Action Assistant")
     st.markdown("A RAG-enabled tool for Frontline Health Workers to manage Anemia.")
     st.divider()
     
