@@ -1,0 +1,42 @@
+#Exact version is not necessary
+# NOTE: Python 3.13 compatibility issue with PyTorch on macOS x86_64
+# If using Python 3.13, install torch separately first:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Or use Python 3.11 or 3.12 for better compatibility
+
+# Core Framework
+streamlit
+
+# Vector Database & Embeddings
+chromadb
+langchain
+langchain-community
+langchain-huggingface
+langchain-chroma
+sentence-transformers
+
+# ML & NLP
+# torch - Install separately if using Python 3.13 on macOS x86_64
+# See: https://pytorch.org/get-started/locally/
+torch
+transformers
+
+# HTTP & API
+requests
+aiohttp
+
+# Environment & Configuration
+python-dotenv
+
+# SQLite Fix (for Streamlit Cloud deployment)
+# Note: pysqlite3-binary doesn't have wheels for Python 3.12 on macOS x86_64
+# It's commented out in main.py and only needed for Streamlit Cloud
+# For local development, the system sqlite3 works fine
+# pysqlite3-binary  # Uncomment only if deploying to Streamlit Cloud
+
+# Utilities
+numpy
+pandas
+
+# Optional: If you have logging modules
+# loguru

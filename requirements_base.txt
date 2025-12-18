@@ -1,0 +1,33 @@
+#Exact version is not necessary
+# Core Framework
+streamlit
+
+# Vector Database & Embeddings
+chromadb
+langchain
+langchain-community
+langchain-huggingface
+langchain-chroma
+
+# ML & NLP (excluding torch - install separately)
+transformers
+
+# HTTP & API
+requests
+aiohttp
+
+# Environment & Configuration
+python-dotenv
+
+# SQLite Fix (for Streamlit Cloud deployment)
+pysqlite3-binary
+
+# Utilities
+numpy
+pandas
+
+# Optional: If you have logging modules
+# loguru
+
+
+
